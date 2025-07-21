@@ -1,0 +1,57 @@
+{% extends 'tweets/base.html' %}
+
+{% block title %}Home - Tweet App{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Latest Tweets</h2>
+            {% if user.is_authenticated %}
+            <a href="{% url 'create_tweet' %}" class="btn btn-primary">
+                ✍️ New Tweet
+            </a>
+            {% endif %}
+        </div>
+
+        {% if tweets %}
+            {% for tweet in tweets %}
+            <div class="card mb-3 tweet-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title mb-1">
+                                <strong>@{{ tweet.author.username }}</strong>
+                            </h5>
+                            <p class="card-text">{{ tweet.content }}</p>
+                            <small class="text-muted">
+                                {{ tweet.created_at|date:"F d, Y - g:i A" }}
+                                {% if tweet.created_at != tweet.updated_at %}
+                                    <span class="badge bg-secondary">Edited</span>
+                                {% endif %}
+                            </small>
+                        </div>
+                        {% if user == tweet.author %}
+                        <div class="btn-group ms-3">
+                            <a href="{% url 'edit_tweet' tweet.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a href="{% url 'delete_tweet' tweet.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <h4>No tweets yet!</h4>
+                <p>Be the first to share something.</p>
+                {% if user.is_authenticated %}
+                <a href="{% url 'create_tweet' %}" class="btn btn-primary">Create First Tweet</a>
+                {% else %}
+                <a href="{% url 'register' %}" class="btn btn-primary">Register to Tweet</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
